@@ -1,89 +1,202 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Бонев Тим</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
 
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/12.11.0/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/12.11.0/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/12.11.0/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+<body data-page="app">
 
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">Б</div>
+        <div class="brand-text">
+          <div class="brand-title">Бонев Тим</div>
+          <div class="brand-sub">Обяви за къщи</div>
+        </div>
+      </div>
+
+      <div class="searchbar">
+        <input id="searchInput" type="text" placeholder="Търси по заглавие, цена, описание..." />
+        <button id="searchBtn" class="btn btn-primary">Търси</button>
+      </div>
+
+      <nav class="menu">
+        <button id="homeBtn" class="btn btn-ghost">Начало</button>
+        <button id="listingsBtn" class="btn btn-ghost">Обяви</button>
+        <button id="favoritesBtn" class="btn btn-ghost">Любими</button>
+
+        <!-- ✅ Клиентска поща (скрива се за админа автоматично) -->
+        <button id="mailBtn" class="btn btn-ghost">
+          Поща
+          <span id="mailBadge" class="badge-dot hidden">0</span>
+        </button>
+
+        <button id="aboutBtn" class="btn btn-ghost">За нас</button>
+        <button id="profileBtn" class="btn btn-ghost">Профил</button>
+
+        <button id="loginOpenBtn" class="btn btn-ghost">Вход</button>
+        <button id="logoutBtn" class="btn btn-ghost hidden">Изход</button>
+
+        <a id="adminLink" class="btn btn-ghost hidden" href="admin.html">Админ</a>
+      </nav>
     </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
+  </header>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+  <main class="container">
 
-        try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
-        }
-      });
-    </script>
-  </body>
+    <section id="homeSection" class="section">
+      <div class="hero">
+        <div class="hero-house">
+          <div class="hero-house-shape">
+            <div class="hero-house-letter">Б</div>
+          </div>
+        </div>
+
+        <h1>Бонев Тим</h1>
+        <p>Разглеждай обяви за къщи в Бонев Тим.</p>
+
+        <div class="hero-actions">
+          <button id="seeMoreBtn" class="btn btn-primary btn-big">Виж повече</button>
+          <button id="loginBigBtn" class="btn btn-soft btn-big">Вход / Регистрация</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="listSection" class="section hidden">
+      <div class="section-head">
+        <h2>Обяви</h2>
+        <div class="muted" id="resultsInfo"></div>
+      </div>
+
+      <div id="housesGrid" class="grid"></div>
+      <div id="emptyState" class="empty hidden">Няма намерени обяви.</div>
+    </section>
+
+    <section id="detailSection" class="section hidden">
+      <div class="detail-bar">
+        <button id="backBtn" class="btn btn-soft">⬅ Назад</button>
+
+        <div class="detail-actions">
+          <button id="likeBtn" class="btn btn-soft">👍 Харесай</button>
+          <button id="favBtn" class="btn btn-soft">❤️ Любими</button>
+          <button id="shareBtn" class="btn btn-soft">📤 Сподели</button>
+          <button id="copyBtn" class="btn btn-soft">🔗 Копирай</button>
+          <button id="messageBtn" class="btn btn-primary">💬 Съобщение</button>
+        </div>
+      </div>
+
+      <div id="detailContent"></div>
+    </section>
+
+    <section id="favoritesSection" class="section hidden">
+      <div class="section-head">
+        <h2>Любими</h2>
+        <div class="muted">Запазените от теб обяви.</div>
+      </div>
+
+      <div id="favoritesGrid" class="grid"></div>
+      <div id="favoritesEmpty" class="empty hidden">Нямаш любими още.</div>
+    </section>
+
+    <section id="mailSection" class="section hidden">
+      <div class="section-head">
+        <h2>Поща</h2>
+        <div class="muted">Твоите разговори с админа.</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div class="muted">Отвори обява и натисни „Съобщение“, за да започнеш разговор.</div>
+          <button id="refreshMailBtn" class="btn btn-soft">🔄 Обнови</button>
+        </div>
+
+        <div id="mailThreads" class="grid" style="margin-top:12px;"></div>
+        <div id="mailEmpty" class="empty hidden">Нямаш разговори още.</div>
+      </div>
+    </section>
+
+    <section id="profileSection" class="section hidden">
+      <div class="section-head">
+        <h2>Профил</h2>
+        <div class="muted">Лични данни от акаунта.</div>
+      </div>
+
+      <div class="card profile-card">
+        <div><b>Име:</b> <span id="profileName">-</span></div>
+        <div><b>Email:</b> <span id="profileEmail">-</span></div>
+        <div><b>UID:</b> <span id="profileUid">-</span></div>
+      </div>
+    </section>
+
+    <section id="aboutSection" class="section hidden">
+      <div class="section-head">
+        <h2>За нас</h2>
+        <div class="muted">Контакт</div>
+      </div>
+
+      <div class="card about-card">
+        <div><b>Телефон:</b> 0888627222</div>
+        <div><b>Град:</b> Разград</div>
+        <div><b>Адрес:</b> ул. Витоша 12</div>
+        <div class="row" style="margin-top:12px;">
+          <a class="btn btn-primary" href="tel:+359888627222">📞 Обади се</a>
+          <a class="btn btn-soft" href="mailto:bonevtim@gmail.com">✉️ Email</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Вход / Регистрация</h3>
+        <button id="closeLoginModal" class="btn btn-soft">✖</button>
+      </div>
+
+      <div class="modal-body">
+        <input id="nameInput" class="input" placeholder="Име (за регистрация)" />
+        <input id="emailInput" class="input" placeholder="Email" />
+        <input id="passwordInput" class="input" type="password" placeholder="Парола" />
+
+        <div class="row">
+          <button id="loginBtn" class="btn btn-primary">Вход</button>
+          <button id="registerBtn" class="btn btn-soft">Регистрация</button>
+        </div>
+
+        <div id="authMsg" class="muted"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT MODAL -->
+  <div id="chatModal" class="modal hidden">
+    <div class="chat-box">
+      <div class="chat-head">
+        <div>
+          <div class="chat-title" id="chatTitle">Чат</div>
+          <div class="chat-sub" id="chatSub">—</div>
+        </div>
+        <button id="closeChatModal" class="btn btn-soft">✖</button>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div class="chat-inputbar">
+        <input id="chatText" class="input" placeholder="Напиши съобщение..." />
+        <button id="sendChatBtn" class="btn btn-primary">Изпрати</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
 </html>
