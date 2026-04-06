@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Бонев Дом • Admin</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .badge-dot{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:20px;
+      height:20px;
+      padding:0 6px;
+      border-radius:999px;
+      background:#e11d48;
+      color:#fff;
+      font-weight:900;
+      font-size:12px;
+      line-height:1;
+      margin-left:6px;
+    }
+
+    .messenger{
+      display:grid;
+      grid-template-columns:360px 1fr;
+      gap:14px;
+    }
+    @media(max-width:980px){
+      .messenger{grid-template-columns:1fr}
+    }
+
+    .threadList{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .thread{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:12px;
+      background:#fff;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+
+    .threadTitle{font-weight:1000}
+    .threadSub{color:var(--muted);font-size:12px;margin-top:4px}
+    .threadRight{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+    .threadTime{color:var(--muted);font-size:11px}
+
+    .chatPanel{
+      border:1px solid var(--border);
+      border-radius:18px;
+      overflow:hidden;
+      background:#fff;
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+      height:80vh;
+      max-height:80vh;
+      min-height:520px;
+    }
+
+    .chatHead{
+      padding:12px 14px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex:0 0 auto;
+    }
+
+    .chatHeadTitle{font-weight:1000}
+    .chatHeadSub{color:var(--muted);font-size:12px;margin-top:2px}
+
+    .chatMsgs{
+      flex:1 1 auto;
+      min-height:0;
+      padding:14px;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      background:#f6f7fb;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .bubble{
+      max-width:78%;
+      padding:10px 12px;
+      border-radius:16px;
+      border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 6px 14px rgba(10,20,40,.06);
+      white-space:pre-wrap;
+    }
+
+    .bubble.me{
+      align-self:flex-end;
+      background:rgba(43,124,255,.12);
+      border-color:rgba(43,124,255,.18);
+    }
+
+    .bubble.them{
+      align-self:flex-start;
+      background:#fff;
+    }
+
+    .bubble-meta{
+      font-size:11px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .chatInput{
+      padding:12px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      background:#fff;
+      flex:0 0 auto;
+    }
+
+    .chatInput .input{flex:1}
+
+    .emptyBox{
+      padding:14px;
+      border-radius:16px;
+      border:1px dashed var(--border);
+      color:var(--muted);
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body data-page="admin">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">Б</div>
+        <div class="brand-text">
+          <div class="brand-title">Бонев Тим</div>
+          <div class="brand-sub">Admin Panel</div>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <button id="adsBtn" class="btn btn-ghost">Обяви</button>
+
+        <button id="mailBtn" class="btn btn-ghost">
+          Поща
+          <span id="mailCount" class="badge-dot hidden">0</span>
+        </button>
+
+        <a class="btn btn-ghost" href="text.html">⬅ Сайт</a>
+        <button id="logoutAdminBtn" class="btn btn-ghost hidden">Изход</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="loginCard" class="card" style="max-width:720px;margin:18px auto;">
+      <h2 style="margin:0 0 12px;">Админ вход</h2>
+      <input id="email" class="input" placeholder="bonevtim@gmail.com" />
+      <input id="pass" class="input" type="password" placeholder="Парола" />
+      <div class="row" style="margin-top:10px;">
+        <button id="loginBtn" class="btn btn-primary">Вход</button>
+        <div class="muted" id="msg"></div>
+      </div>
+    </section>
+
+    <section id="panel" class="hidden" style="max-width:1200px;margin:18px auto;">
+      <section id="adsSection">
+        <div class="card">
+          <h2 style="margin:0 0 12px;">Добави / Редактирай обява</h2>
+
+          <div class="row" style="gap:12px;">
+            <input id="title" class="input" placeholder="Заглавие" />
+            <input id="price" class="input" placeholder="Цена" />
+          </div>
+
+          <textarea id="desc" class="input" rows="6" placeholder="Описание"></textarea>
+
+          <textarea id="images" class="input" rows="6"
+            placeholder="Снимки (по една на ред) – пример:
+images/house1-1.jpg
+images/house1-2.jpg
+или https://..."></textarea>
+
+          <div class="row" style="margin-top:10px;">
+            <button id="saveBtn" class="btn btn-primary">💾 Запази</button>
+            <button id="cancelBtn" class="btn btn-soft hidden">Откажи</button>
+            <div class="muted" id="saveMsg"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <h2 style="margin:0 0 12px;">Всички обяви</h2>
+          <div id="list" class="grid"></div>
+        </div>
+      </section>
+
+      <section id="mailSection" class="hidden">
+        <div class="messenger">
+          <div class="threadList" id="threadList"></div>
+
+          <div class="chatPanel">
+            <div class="chatHead">
+              <div>
+                <div class="chatHeadTitle" id="chatHeadTitle">Поща</div>
+                <div class="chatHeadSub" id="chatHeadSub">Избери разговор</div>
+              </div>
+              <div class="row">
+                <button id="refreshMailBtn" class="btn btn-soft">🔄</button>
+                <button id="markConvReadBtn" class="btn btn-soft" disabled>✅ Прочетено</button>
+              </div>
+            </div>
+
+            <div class="chatMsgs" id="chatMsgs">
+              <div class="emptyBox">Избери разговор отляво.</div>
+            </div>
+
+            <div class="chatInput">
+              <input id="adminChatText" class="input" placeholder="Напиши отговор..." disabled />
+              <button id="adminSendBtn" class="btn btn-primary" disabled>Изпрати</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2w-M3ztWkXun8NQIIHhoT7sohoyeLDPk",
+      authDomain: "bonev-dom-6ebf4.firebaseapp.com",
+      projectId: "bonev-dom-6ebf4",
+      storageBucket: "bonev-dom-6ebf4.firebasestorage.app",
+      messagingSenderId: "480549999204",
+      appId: "1:480549999204:web:8c137c0e997e0f0ce58571"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const ADMIN_EMAIL = "bonevtim@gmail.com";
+
+    const $ = (id) => document.getElementById(id);
+    const show = (el) => el.classList.remove("hidden");
+    const hide = (el) => el.classList.add("hidden");
+
+    let editingId = null;
+    let badgeUnsub = null;
+    let threadsUnsub = null;
+    let msgsUnsub = null;
+    let selectedConvId = null;
+
+    function imagesToArray(text){
+      return (text || "").split("\n").map(s => s.trim()).filter(Boolean);
+    }
+
+    function arrayToImages(arr){
+      return (arr || []).join("\n");
+    }
+
+    function placeholderImg(){
+      return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='100%25' height='100%25' fill='%23f2f4f8'/%3E%3Ctext x='50%25' y='50%25' fill='%235b6475' font-family='Arial' font-size='30' text-anchor='middle' dominant-baseline='middle'%3ENo image%3C/text%3E%3C/svg%3E";
+    }
+
+    function showAds(){
+      show($("adsSection"));
+      hide($("mailSection"));
+    }
+
+    function showMail(){
+      hide($("adsSection"));
+      show($("mailSection"));
+      startThreadsListener();
+    }
+
+    async function loadList(){
+      const snap = await db.collection("houses").orderBy("createdAt","desc").get();
+      const list = $("list");
+      list.innerHTML = "";
+
+      snap.forEach(d => {
+        const h = d.data();
+        const imgs = Array.isArray(h.imageUrls) ? h.imageUrls : [];
+        const cover = imgs[0] || placeholderImg();
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <img class="cardImg" src="${cover}" alt="house"/>
+          <div class="cardTitle">${h.title || ""}</div>
+          <div class="cardPrice">${h.price || ""}</div>
+          <div class="muted" style="font-size:12px;margin-top:6px;">👍 Лайкове: <b>${Number(h.likeCount||0)}</b></div>
+          <div class="cardActions" style="margin-top:10px;">
+            <button class="btn btn-soft editBtn">✏️ Edit</button>
+            <button class="btn btn-soft delBtn" style="border-color:#ffd0d0;color:#b02121;">🗑 Delete</button>
+          </div>
+        `;
+
+        card.querySelector(".editBtn").onclick = async () => {
+          const fresh = await db.collection("houses").doc(d.id).get();
+          if (!fresh.exists) return;
+          const data = fresh.data();
+
+          editingId = d.id;
+          $("title").value = data.title || "";
+          $("price").value = data.price || "";
+          $("desc").value = data.description || "";
+          $("images").value = arrayToImages(data.imageUrls || []);
+
+          show($("cancelBtn"));
+          $("saveBtn").textContent = "💾 Запази промените";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        card.querySelector(".delBtn").onclick = async () => {
+          if (!confirm("Сигурен ли си, че искаш да изтриеш тази обява?")) return;
+          await db.collection("houses").doc(d.id).delete();
+          await loadList();
+        };
+
+        list.appendChild(card);
+      });
+    }
+
+    function resetForm(){
+      editingId = null;
+      $("title").value = "";
+      $("price").value = "";
+      $("desc").value = "";
+      $("images").value = "";
+      hide($("cancelBtn"));
+      $("saveBtn").textContent = "💾 Запази";
+    }
+
+    $("cancelBtn").onclick = resetForm;
+
+    $("saveBtn").onclick = async () => {
+      $("saveMsg").textContent = "";
+      const title = $("title").value.trim();
+      const price = $("price").value.trim();
+      const description = $("desc").value.trim();
+      const imageUrls = imagesToArray($("images").value);
+
+      if (!title || !price || !description){
+        $("saveMsg").textContent = "Попълни заглавие, цена и описание.";
+        return;
+      }
+
+      const payload = {
+        title,
+        price,
+        description,
+        imageUrls,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      if (editingId){
+        await db.collection("houses").doc(editingId).set(payload, { merge:true });
+      } else {
+        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        payload.likeCount = 0;
+        await db.collection("houses").add(payload);
+      }
+
+      $("saveMsg").textContent = "✅ Запазено.";
+      resetForm();
+      await loadList();
+    };
+
+    $("loginBtn").onclick = async () => {
+      $("msg").textContent = "";
+      try{
+        const email = $("email").value.trim();
+        const pass = $("pass").value;
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+
+        if (cred.user.email !== ADMIN_EMAIL){
+          $("msg").textContent = "Нямаш админ права.";
+          await auth.signOut();
+          return;
+        }
+      }catch(e){
+        $("msg").textContent = e.message || "Грешка при вход.";
+      }
+    };
+
+    $("logoutAdminBtn").onclick = () => auth.signOut();
+
+    function stopThreadsListener(){
+      if (threadsUnsub) threadsUnsub();
+      threadsUnsub = null;
+    }
+
+    function stopMsgsListener(){
+      if (msgsUnsub) msgsUnsub();
+      msgsUnsub = null;
+    }
+
+    function startBadgeListener(){
+      if (badgeUnsub) badgeUnsub();
+
+      badgeUnsub = db.collection("conversations")
+        .where("unreadForAdmin", ">", 0)
+        .onSnapshot((snap)=>{
+          let total = 0;
+          snap.forEach(d => total += Number(d.data().unreadForAdmin || 0));
+
+          const badge = $("mailCount");
+          badge.textContent = String(total);
+          if (total > 0) badge.classList.remove("hidden");
+          else badge.classList.add("hidden");
+        });
+    }
+
+    function startThreadsListener(){
+      stopThreadsListener();
+
+      const list = $("threadList");
+      list.innerHTML = "";
+
+      threadsUnsub = db.collection("conversations")
+        .orderBy("lastAt", "desc")
+        .onSnapshot((snap)=>{
+          list.innerHTML = "";
+          if (snap.empty){
+            list.innerHTML = `<div class="emptyBox">Няма разговори.</div>`;
+            return;
+          }
+
+          snap.forEach(doc=>{
+            const c = doc.data();
+            const unread = Number(c.unreadForAdmin || 0);
+            const lastAt = c.lastAt?.toDate ? c.lastAt.toDate().toLocaleString() : "";
+
+            const item = document.createElement("div");
+            item.className = "thread";
+            item.innerHTML = `
+              <div>
+                <div class="threadTitle">${c.userName || "Потребител"} • ${c.houseTitle || "Обява"}</div>
+                <div class="threadSub">${(c.lastMessage || "").slice(0, 70)}${(c.lastMessage||"").length>70?"...":""}</div>
+              </div>
+              <div class="threadRight">
+                ${unread>0 ? `<span class="badge-dot">${unread}</span>` : ``}
+                <div class="threadTime">${lastAt}</div>
+              </div>
+            `;
+
+            item.onclick = () => openConversation(doc.id, c);
+            list.appendChild(item);
+          });
+        });
+    }
+
+    function isNearBottom(el, threshold=40){
+      if (!el) return true;
+      return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+    }
+
+    function scrollToBottom(el){
+      if (!el) return;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    async function openConversation(convId, convData){
+      selectedConvId = convId;
+
+      $("chatHeadTitle").textContent = `${convData.userName || "Потребител"} • ${convData.houseTitle || "Обява"}`;
+      $("chatHeadSub").textContent = `${convData.userEmail || ""}`;
+
+      $("adminChatText").disabled = false;
+      $("adminSendBtn").disabled = false;
+      $("markConvReadBtn").disabled = false;
+
+      await db.collection("conversations").doc(convId).set({ unreadForAdmin: 0 }, { merge:true });
+      startMessagesListener(convId);
+    }
+
+    function startMessagesListener(convId){
+      stopMsgsListener();
+
+      const box = $("chatMsgs");
+      box.innerHTML = "";
+
+      msgsUnsub = db.collection("conversations")
+        .doc(convId)
+        .collection("messages")
+        .orderBy("createdAt","asc")
+        .onSnapshot((snap)=>{
+          const keepBottom = isNearBottom(box);
+
+          box.innerHTML = "";
+          if (snap.empty){
+            box.innerHTML = `<div class="emptyBox">Няма съобщения още.</div>`;
+            return;
+          }
+
+          snap.forEach(d=>{
+            const m = d.data();
+            const mine = m.senderRole === "admin";
+
+            const div = document.createElement("div");
+            div.className = `bubble ${mine ? "me" : "them"}`;
+            div.innerHTML = `
+              <div>${String(m.text||"").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>
+              <div class="bubble-meta">${m.senderName || ""} • ${m.createdAt?.toDate ? m.createdAt.toDate().toLocaleString() : ""}</div>
+            `;
+            box.appendChild(div);
+          });
+
+          if (keepBottom) scrollToBottom(box);
+        });
+    }
+
+    async function sendAdminMessage(){
+      if (!selectedConvId) return;
+
+      const input = $("adminChatText");
+      const text = (input.value || "").trim();
+      if (!text) return;
+      input.value = "";
+
+      const adminUid = auth.currentUser?.uid || null;
+
+      await db.collection("conversations")
+        .doc(selectedConvId)
+        .collection("messages")
+        .add({
+          text,
+          senderRole: "admin",
+          senderUid: adminUid,
+          senderName: "Админ",
+          senderEmail: ADMIN_EMAIL,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+      await db.collection("conversations").doc(selectedConvId).set({
+        lastMessage: text,
+        lastAt: firebase.firestore.FieldValue.serverTimestamp(),
+        unreadForUser: firebase.firestore.FieldValue.increment(1)
+      }, { merge:true });
+
+      scrollToBottom($("chatMsgs"));
+    }
+
+    $("adminSendBtn").onclick = sendAdminMessage;
+
+    $("adminChatText").addEventListener("keydown", (e)=>{
+      if (e.key === "Enter"){
+        e.preventDefault();
+        sendAdminMessage();
+      }
+    });
+
+    $("markConvReadBtn").onclick = async () => {
+      if (!selectedConvId) return;
+      await db.collection("conversations").doc(selectedConvId).set({ unreadForAdmin: 0 }, { merge:true });
+    };
+
+    $("refreshMailBtn").onclick = () => startThreadsListener();
+
+    $("adsBtn").onclick = () => showAds();
+    $("mailBtn").onclick = () => showMail();
+
+    auth.onAuthStateChanged(async (user) => {
+      if (user && user.email === ADMIN_EMAIL){
+        hide($("loginCard"));
+        show($("panel"));
+        show($("logoutAdminBtn"));
+        showAds();
+        await loadList();
+        startBadgeListener();
+      } else {
+        show($("loginCard"));
+        hide($("panel"));
+        hide($("logoutAdminBtn"));
+        if (badgeUnsub) badgeUnsub();
+        badgeUnsub = null;
+        stopThreadsListener();
+        stopMsgsListener();
+        selectedConvId = null;
+      }
+    });
+  </script>
+</body>
+</html>
